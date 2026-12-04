@@ -4,6 +4,8 @@
 # Els exercicis 1-3 construeixen progressivament la mateixa classe Sensor.
 ###
 
+import math
+
 # Exercici 1 - Bàsic - Construcció i instàncies
 # Defineix Sensor amb __init__(nom, unitat) i els atributs nom, unitat i
 # lectures, una llista buida pròpia de cada instància.
@@ -13,7 +15,12 @@
 # T1 °C []
 # H1 % []
 # Cas límit. Dos sensors acabats de crear han de tenir historials independents.
+class Sensor:
 
+    def __init__(self, nom, unitat):
+        self.nom = nom
+        self.unitat = unitat
+        self.lectures = []
 
 # Exercici 2 - Bàsic - Registrar i validar
 # Afegeix registrar(valor). Accepta int i float finits, rebutja bool, textos,
@@ -26,7 +33,14 @@
 # Sortida esperada per cada intent rebutjat. Lectura rebutjada
 # Després dels intents, l'històric de T1 ha de continuar sent [20.0, 24.0].
 # Cas límit. 0 és vàlid i float("nan") ha de provocar ValueError.
+    def registrar(self, valor):
+        if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+            raise ValueError("Lectura rebutjada")
 
+        if not math.isfinite(valor):
+            raise ValueError("Lectura rebutjada")
+
+        self.lectures.append(valor)
 
 # Exercici 3 - Intermedi - Consultar l'estat
 # Afegeix ultima_lectura() i mitjana(). Retornen None si no hi ha lectures.
@@ -36,7 +50,15 @@
 # Mostra els sis resultats, cadascun en una línia.
 # Sortida esperada. 24.0, 22.0, None, None, 0, 0.0 en aquest ordre.
 # Cas límit. Una lectura única té com a mitjana el seu propi valor.
+    def ultima_lectura(self):
+        if not self.lectures:
+            return None
+        return self.lectures[-1]
 
+    def mitjana(self):
+        if not self.lectures:
+            return None
+        return sum(self.lectures) / len(self.lectures)
 
 # Exercici 4 - Repte opcional - Comptar superacions
 # Afegeix comptar_superiors(llindar) a Sensor.
@@ -47,3 +69,53 @@
 # Amb un sensor buit retorna 0. Mostra els tres recomptes.
 # Sortida esperada. 1, 4, 0 en aquest ordre.
 # Cas límit. Les lectures iguals al llindar no compten com a superacions.
+    def comptar_superiors(self, llindar):
+        if isinstance(llindar, bool) or not isinstance(llindar, (int, float)):
+            raise ValueError("Llindar invàlid")
+
+        if not math.isfinite(llindar):
+            raise ValueError("Llindar invàlid")
+
+        return sum(1 for valor in self.lectures if valor > llindar)
+
+def main():
+    print("Exercici 1:")
+    t1 = Sensor("T1", "°C")
+    h1 = Sensor("H1", "%")
+    print(t1.nom, t1.unitat, t1.lectures)
+    print(h1.nom, h1.unitat, h1.lectures)
+
+    print("\nExercici 2:")
+    t1.registrar(20.0)
+    t1.registrar(24.0)
+    h1.registrar(55.0)
+    print(t1.lectures)
+    print(h1.lectures)
+    for valor in ["error", True, float("inf")]:
+        try:
+            t1.registrar(valor)
+        except ValueError:
+            print("Lectura rebutjada")
+    print(t1.lectures)
+
+    print("\nExercici 3:")
+    v1 = Sensor("V1", "V")
+    print(t1.ultima_lectura())
+    print(t1.mitjana())
+    print(v1.ultima_lectura())
+    print(v1.mitjana())
+    v1.registrar(0)
+    print(v1.ultima_lectura())
+    print(v1.mitjana())
+
+    print("\nExercici 4:")
+    sensor = Sensor("T2", "°C")
+    for valor in [20.0, 24.0, 24.0, 30.0]:
+        sensor.registrar(valor)
+    buit = Sensor("T3", "°C")
+    print(sensor.comptar_superiors(24.0))
+    print(sensor.comptar_superiors(19.0))
+    print(buit.comptar_superiors(24.0))
+
+if __name__ == "__main__":
+    main()
